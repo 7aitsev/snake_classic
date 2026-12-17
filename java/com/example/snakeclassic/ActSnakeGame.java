@@ -34,10 +34,10 @@ public class ActSnakeGame extends Activity
   private static final String KEY_PAUSE = "bPause";
 
   /*
-   * To serve an Easter Egg
+   * To serve an Easter Egg: counts clicks that quickly follow one another
    */
-  private static byte numOfClicks = 0;
-  private static long prevTime = 0L;
+  private byte numOfClicks = 0;
+  private long prevTime = 0L;
 
   /**
    * Invoked when the Activity is created
@@ -135,13 +135,17 @@ public class ActSnakeGame extends Activity
         }
 
         long now = System.currentTimeMillis();
-        if(numOfClicks == 4) {
+        if(now - prevTime < 500)
+          ++numOfClicks;
+        else
+          numOfClicks = 0;
+        prevTime = now;
+
+        if(numOfClicks == 5) {
           mGameThread.runEasterEgg();
           mGameThread.unpause();
           numOfClicks = 0;
-        } else if(now - prevTime < 500)
-          ++numOfClicks;
-        prevTime = now;
+        }
       }
     });
     if(savedInstanceState == null) {
