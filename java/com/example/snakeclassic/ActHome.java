@@ -27,8 +27,8 @@ public class ActHome extends Activity {
   private ViewFlipper mFlipper;
   private static final String KEY_DISPLAYED_LAYOUT = "layout",
                               KEY_BREAK_POINT = "breakPoint";
-  // only one instance of mp will exist
-  private static MediaPlayer mp = null;
+  // can be null if the player could not be created
+  private MediaPlayer mp;
   private int currPos = 0;
   private boolean weakPause = false;
 
@@ -47,11 +47,13 @@ public class ActHome extends Activity {
 
     // manage MediaPlayer
     mp = MediaPlayer.create(getApplicationContext(), R.raw.main_theme);
-    mp.setLooping(true);
-    if(savedInstanceState != null) {
-      mp.seekTo(savedInstanceState.getInt(KEY_BREAK_POINT));
+    if(mp != null) {
+      mp.setLooping(true);
+      if(savedInstanceState != null) {
+        mp.seekTo(savedInstanceState.getInt(KEY_BREAK_POINT));
+      }
+      mp.start();
     }
-    mp.start();
 
     // get pointer to a ViewFlipper from the layout
     mFlipper = (ViewFlipper) findViewById(R.id.layout_home_flipper);
@@ -150,8 +152,10 @@ public class ActHome extends Activity {
   @Override
   protected void onPause() {
     super.onPause();
-    mp.pause();
-    currPos = mp.getCurrentPosition();
+    if(mp != null) {
+      mp.pause();
+      currPos = mp.getCurrentPosition();
+    }
     weakPause = true;
   }
 
@@ -159,5 +163,14 @@ public class ActHome extends Activity {
   protected void onStop() {
     super.onStop();
     weakPause = false;
+  }
+
+  @Override
+  protected void onDestroy() {
+    super.onDestroy();
+    if(mp != null) {
+      mp.release();
+      mp = null;
+    }
   }
 }
