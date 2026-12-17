@@ -335,7 +335,9 @@ class GameThread extends Thread {
   public void pause() {
     synchronized (surfaceHolder) {
       if(mode == STATE_RUNNING) {
-        prevTime = getMillis(System.nanoTime());
+        // prevTime is in the future while the delay after resuming lasts, keep
+        // it then: the game time has not moved since
+        prevTime = Math.max(prevTime, getMillis(System.nanoTime()));
         mode = STATE_PAUSE;
       }
     }
