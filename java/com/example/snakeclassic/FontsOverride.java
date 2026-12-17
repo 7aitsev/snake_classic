@@ -1,16 +1,15 @@
 package com.example.snakeclassic;
 
-import java.lang.reflect.Field;
-
 import android.content.Context;
 import android.graphics.Typeface;
+
+import java.lang.reflect.Field;
 
 /**
  * This solution for font overriding was provided by weston
  * (stackoverflow.com/users/360211/weston).
  * For more details: stackoverflow.com/question/2711858
  */
-
 final class FontsOverride {
 
   public static void setDefaultFont(Context context,

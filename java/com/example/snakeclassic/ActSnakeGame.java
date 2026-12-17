@@ -11,16 +11,16 @@ import android.widget.Button;
 import android.widget.TextView;
 
 /**
- * This id a SnakeGame activity that houses a single GameView
+ * This is a SnakeGame activity that houses a single GameView
  * Created by Maxim on 08.04.2015.
  */
 public class ActSnakeGame extends Activity
                           implements IntDialog {
-  /** a handle to the the View in which the game is running */
+  /** a handle to the View in which the game is running */
   private GameView mGameView;
   /** a handle to the thread that's actually running the animation */
   private GameThread mGameThread;
-  /** a handle to the snake which has created in the GameThread */
+  /** a handle to the snake which was created in the GameThread */
   private InterField.Snake snake;
   /**
    * public constants that define the ultimate goal of messages which are sent
@@ -31,7 +31,7 @@ public class ActSnakeGame extends Activity
                            TOUCH_BUTTON_PAUSE = 3;
 
   private Button but_pause;
-  private final String KEY_PAUSE = "bPause";
+  private static final String KEY_PAUSE = "bPause";
 
   /*
    * To serve an Easter Egg
@@ -40,7 +40,7 @@ public class ActSnakeGame extends Activity
   private static long prevTime = 0L;
 
   /**
-   * Invoked during when the Activity is created
+   * Invoked when the Activity is created
    *
    * @param savedInstanceState a Bundle containing state saved from a
    *        previous execution, or null if this is a new execution
@@ -50,15 +50,15 @@ public class ActSnakeGame extends Activity
     super.onCreate(savedInstanceState);
     setContentView(R.layout.play);
 
-    Handler mHandler = new Handler(new Handler.Callback() {
+    Handler handler = new Handler(new Handler.Callback() {
       @Override
       public boolean handleMessage(Message msg) {
         switch(msg.what) {
-          case TOUCH_INFO : {
+          case TOUCH_INFO: {
             TextView txtTime = (TextView) findViewById(R.id.time);
-            txtTime.setText(msg.getData().getString("time"));
+            txtTime.setText(msg.getData().getString(GameThread.KEY_TIME));
             TextView txtScore = (TextView) findViewById(R.id.score);
-            txtScore.setText(msg.getData().getString("score"));
+            txtScore.setText(msg.getData().getString(GameThread.KEY_SCORE));
             break;
           }
           case TOUCH_DIALOG: {
@@ -68,10 +68,10 @@ public class ActSnakeGame extends Activity
               dialogText = getString(R.string.txt_game_over);
             else
               dialogText = getString(R.string.txt_you_win);
-            b.putString(IntDialog.title, dialogText);
-            DialogState dialogLose = new DialogState();
-            dialogLose.setArguments(b);
-            dialogLose.show(getFragmentManager(), "empty string\0");
+            b.putString(IntDialog.KEY_TITLE, dialogText);
+            DialogState dialogState = new DialogState();
+            dialogState.setArguments(b);
+            dialogState.show(getFragmentManager(), "empty string\0");
             but_pause.setVisibility(View.INVISIBLE);
             break;
           }
@@ -87,7 +87,7 @@ public class ActSnakeGame extends Activity
       }
     });
 
-    // get handles to the GameView form XML, and its GameThread
+    // get handles to the GameView from XML, and its GameThread
     mGameView = (GameView) findViewById(R.id.game_field);
     // set SurfaceView on top to make it transparent
     mGameView.setZOrderOnTop(true);
@@ -95,13 +95,12 @@ public class ActSnakeGame extends Activity
     // get pointer to the game thread
     mGameThread = mGameView.getThread();
     // add a handler
-    mGameThread.setHandler(mHandler);
+    mGameThread.setHandler(handler);
 
     if(savedInstanceState == null) {
       // we were just launched: set up a new game
       mGameThread.setState(GameThread.STATE_READY);
-    }
-    else {
+    } else {
       // we are being restored: resume a previous game
       mGameThread.restoreState(savedInstanceState);
     }
@@ -129,10 +128,9 @@ public class ActSnakeGame extends Activity
     but_pause.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View v) {
-        if(GameThread.STATE_RUNNING == mGameThread.getGameState()) {
+        if(mGameThread.getGameState() == GameThread.STATE_RUNNING) {
           mGameThread.pause();
-        }
-        else if(GameThread.STATE_PAUSE == mGameThread.getGameState()) {
+        } else if(mGameThread.getGameState() == GameThread.STATE_PAUSE) {
           mGameThread.unpause();
         }
 
@@ -148,9 +146,8 @@ public class ActSnakeGame extends Activity
     });
     if(savedInstanceState == null) {
       but_pause.setVisibility(View.INVISIBLE);
-    }
-    else {
-      if(View.VISIBLE == savedInstanceState.getInt(KEY_PAUSE))
+    } else {
+      if(savedInstanceState.getInt(KEY_PAUSE) == View.VISIBLE)
         but_pause.setVisibility(View.VISIBLE);
       else
         but_pause.setVisibility(View.INVISIBLE);
@@ -172,17 +169,21 @@ public class ActSnakeGame extends Activity
     // set the swipe listener
     snake = mGameThread.getSnake();
     mGameView.setOnTouchListener(new OnSwipeTouchListener(this) {
+      @Override
       public void onSwipeTop() {
-        snake.changeDir(InterField.Snake.up);
+        snake.changeDir(InterField.Snake.UP);
       }
+      @Override
       public void onSwipeLeft() {
-        snake.changeDir(InterField.Snake.left);
+        snake.changeDir(InterField.Snake.LEFT);
       }
+      @Override
       public void onSwipeBottom() {
-        snake.changeDir(InterField.Snake.down);
+        snake.changeDir(InterField.Snake.DOWN);
       }
+      @Override
       public void onSwipeRight() {
-        snake.changeDir(InterField.Snake.right);
+        snake.changeDir(InterField.Snake.RIGHT);
       }
     });
   }
@@ -194,14 +195,14 @@ public class ActSnakeGame extends Activity
   protected void onPause() {
     mGameThread.pause();
     super.onPause();
-    Log.w("ActSnakeGame", "OnPause");
+    Log.w("ActSnakeGame", "onPause");
   }
 
   /**
-  * Notification that something is about to happen to give the Activity a
-  * chance to save state.
-  * @param outState a Bundle into which this Activity should save its state
-  */
+   * Notification that something is about to happen to give the Activity a
+   * chance to save state.
+   * @param outState a Bundle into which this Activity should save its state
+   */
   @Override
   protected void onSaveInstanceState(Bundle outState) {
     super.onSaveInstanceState(outState);
@@ -211,7 +212,7 @@ public class ActSnakeGame extends Activity
   }
 
   /**
-   * if an user has chosen "Play again" button, start new game
+   * if a user has chosen "Play again" button, start new game
    */
   @Override
   public void startNewGame() {

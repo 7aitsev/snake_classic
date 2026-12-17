@@ -9,15 +9,15 @@ import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.RectF;
 import android.os.Bundle;
+import android.os.Handler;
 import android.os.Message;
 import android.view.SurfaceHolder;
-import android.os.Handler;
 
 import java.util.concurrent.TimeUnit;
 
 /**
- * Game's thread that updates depend on periodicity snake's and fruit's state
- * and than draws everything on the GameView using Canvas
+ * Game's thread that periodically updates snake's and fruit's state
+ * and then draws everything on the GameView using Canvas
  * Created by Maxim on 10.04.2015.
  */
 class GameThread extends Thread {
@@ -36,16 +36,19 @@ class GameThread extends Thread {
   /*
    * Other constants
    */
-  private final String KEY_GAME_TIME = "gameTime",
-                       KEY_GAME_START_TIME = "gameStartTime",
-                       KEY_PREV_TIME = "prevTime",
-                       KEY_HEIGHT = "height",
-                       KEY_WIDTH = "width",
-                       KEY_SCALE = "scale",
-                       KEY_MODE = "mode",
-                       KEY_FIELD = "field",
-                       KEY_GOD_MODE = "godMode",
-                       KEY_PERIODICITY = "periodicity";
+  private static final String KEY_GAME_TIME = "gameTime",
+                              KEY_GAME_START_TIME = "gameStartTime",
+                              KEY_PREV_TIME = "prevTime",
+                              KEY_HEIGHT = "height",
+                              KEY_WIDTH = "width",
+                              KEY_SCALE = "scale",
+                              KEY_MODE = "mode",
+                              KEY_FIELD = "field",
+                              KEY_GOD_MODE = "godMode",
+                              KEY_PERIODICITY = "periodicity";
+  /** keys of the data which is sent along with a TOUCH_INFO message */
+  public static final String KEY_SCORE = "score",
+                             KEY_TIME = "time";
 
   private final SurfaceHolder surfaceHolder;
   private final Bitmap wall_pic,
@@ -63,17 +66,17 @@ class GameThread extends Thread {
                   inBackground;
   private final Object runLock = new Object();
 
-  /** The state of the game. One of READY, RUNNING, PAUSE, LOSE, OR WIN */
+  /** The state of the game. One of READY, RUNNING, PAUSE, LOSE, or WIN */
   private byte mode;
-  private boolean STATE_GOD_MODE = false;
+  private boolean godMode = false;
 
-  private final int N = 12, M = 17;
+  private static final int N = 12, M = 17;
   private float W, H, SCALE;
 
   private long prevTime, gameStartTime, gameTime;
-  private final short constPeriodicity = 250, // when game runs in normal mode
-                      constFastPeriodicity = 0; // while an Easter Egg runs
-  private short periodicity = 250;
+  private static final short PERIODICITY = 250, // when game runs in normal mode
+                             FAST_PERIODICITY = 0; // while an Easter Egg runs
+  private short periodicity = PERIODICITY;
 
   public GameThread(SurfaceHolder surfaceHolder, Context context) {
     this.surfaceHolder = surfaceHolder;
@@ -92,7 +95,7 @@ class GameThread extends Thread {
     handler = h;
   }
 
-  private long getMills(long t) {
+  private long getMillis(long t) {
     return TimeUnit.MILLISECONDS.convert(t, TimeUnit.NANOSECONDS);
   }
 
@@ -102,25 +105,27 @@ class GameThread extends Thread {
 
   public void doStart() {
     synchronized (surfaceHolder) {
-      gameStartTime = gameTime = prevTime = getMills(System.nanoTime());
+      gameStartTime = gameTime = prevTime = getMillis(System.nanoTime());
       setState(STATE_RUNNING);
       fruit.newFruit();
     }
   }
 
   public void resetGame() {
-    field = new InterField(N, M);
-    snake = field.getSnake();
-    fruit = field.getFruit();
-    gameTime = 0L;
+    synchronized (surfaceHolder) {
+      field = new InterField(N, M);
+      snake = field.getSnake();
+      fruit = field.getFruit();
+      gameTime = 0L;
 
-    showScoreAndTime();
-    setState(STATE_READY);
+      showScoreAndTime();
+      setState(STATE_READY);
+    }
   }
 
   /**
    * Used to signal the thread whether it should be running or not.
-   * Passing true allows the thread tor run; passing false will shut it down
+   * Passing true allows the thread to run; passing false will shut it down
    * if it's already running. Calling start() after this was most recently
    * called with false will result in an immediate shutdown.
    * @param b true to run, false to shut down
@@ -154,29 +159,29 @@ class GameThread extends Thread {
         map.putFloat(KEY_SCALE, SCALE);
         map.putByte(KEY_MODE, mode);
         map.putParcelable(KEY_FIELD, field);
-        map.putBoolean(KEY_GOD_MODE, STATE_GOD_MODE);
+        map.putBoolean(KEY_GOD_MODE, godMode);
         map.putShort(KEY_PERIODICITY, periodicity);
       }
     }
     return map;
   }
 
-  public synchronized void restoreState(Bundle savesState) {
+  public void restoreState(Bundle savedState) {
     synchronized (surfaceHolder) {
       setState(STATE_PAUSE);
       // restore data from Bundle
-      gameTime = savesState.getLong(KEY_GAME_TIME);
-      gameStartTime = savesState.getLong(KEY_GAME_START_TIME);
-      prevTime = savesState.getLong(KEY_PREV_TIME);
-      H = savesState.getFloat(KEY_HEIGHT);
-      W = savesState.getFloat(KEY_WIDTH);
-      SCALE = savesState.getFloat(KEY_SCALE);
-      mode = savesState.getByte(KEY_MODE);
-      field = savesState.getParcelable(KEY_FIELD);
+      gameTime = savedState.getLong(KEY_GAME_TIME);
+      gameStartTime = savedState.getLong(KEY_GAME_START_TIME);
+      prevTime = savedState.getLong(KEY_PREV_TIME);
+      H = savedState.getFloat(KEY_HEIGHT);
+      W = savedState.getFloat(KEY_WIDTH);
+      SCALE = savedState.getFloat(KEY_SCALE);
+      mode = savedState.getByte(KEY_MODE);
+      field = savedState.getParcelable(KEY_FIELD);
       snake = field.getSnake();
       fruit = field.getFruit();
-      STATE_GOD_MODE = savesState.getBoolean(KEY_GOD_MODE);
-      periodicity = savesState.getShort(KEY_PERIODICITY);
+      godMode = savedState.getBoolean(KEY_GOD_MODE);
+      periodicity = savedState.getShort(KEY_PERIODICITY);
 
       // initialize score and time on the game's activity
       showScoreAndTime();
@@ -186,9 +191,9 @@ class GameThread extends Thread {
   public void setGameFieldSizes(int w, int h) {
     SCALE = (float)(w-1)/(float)N;
     while((H = SCALE*M) > h) {
-      SCALE-=0.1;
+      SCALE -= 0.1;
     }
-    W=SCALE*N;
+    W = SCALE*N;
   }
 
   private void showScoreAndTime() {
@@ -198,27 +203,27 @@ class GameThread extends Thread {
     String time = String.format("%02d:%02d",
         TimeUnit.MINUTES.convert(gameTime, TimeUnit.MILLISECONDS),
         TimeUnit.SECONDS.convert(gameTime, TimeUnit.MILLISECONDS) % 60);
-    b.putString("score", score);
-    b.putString("time", time);
+    b.putString(KEY_SCORE, score);
+    b.putString(KEY_TIME, time);
     msg.setData(b);
     handler.sendMessage(msg);
   }
 
   private void updateScoreAndTime() {
-    long now = getMills(System.nanoTime());
+    long now = getMillis(System.nanoTime());
     gameTime = now - gameStartTime;
     showScoreAndTime();
   }
 
   private void updatePhysics() {
-    long now = getMills(System.nanoTime());
+    long now = getMillis(System.nanoTime());
 
     // Do nothing if prevTime is in the future
     if(prevTime > now) return;
 
     long elapsedTime = now - prevTime;
     if(elapsedTime > periodicity) {
-      if(STATE_GOD_MODE)
+      if(godMode)
         snake.easyWin();
       else
         snake.tick();
@@ -231,10 +236,10 @@ class GameThread extends Thread {
       setState(state);
       sendMsg(ActSnakeGame.TOUCH_DIALOG, state);
       if(state == STATE_WIN) {
-        periodicity = constPeriodicity;
-        STATE_GOD_MODE = false;
+        periodicity = PERIODICITY;
+        godMode = false;
       }
-      //setRunning(false); // newer do this!
+      //setRunning(false); // never do this!
     }
   }
 
@@ -256,12 +261,12 @@ class GameThread extends Thread {
 
   private void drawFence(Canvas canvas) {
     for(float i = 0; i < W-SCALE/2; i += SCALE) {
-      canvas.drawBitmap(wall_pic,null, new RectF(i, 0, i+SCALE, SCALE),null);
-      canvas.drawBitmap(wall_pic,null, new RectF(i, H-SCALE, i+SCALE, H),null);
+      canvas.drawBitmap(wall_pic, null, new RectF(i, 0, i+SCALE, SCALE), null);
+      canvas.drawBitmap(wall_pic, null, new RectF(i, H-SCALE, i+SCALE, H), null);
     }
     for(float i = 0; i < H-SCALE/2; i += SCALE) {
-      canvas.drawBitmap(wall_pic,null, new RectF(0, i, SCALE, i+SCALE),null);
-      canvas.drawBitmap(wall_pic,null, new RectF(W-SCALE, i, W, i+SCALE),null);
+      canvas.drawBitmap(wall_pic, null, new RectF(0, i, SCALE, i+SCALE), null);
+      canvas.drawBitmap(wall_pic, null, new RectF(W-SCALE, i, W, i+SCALE), null);
     }
   }
 
@@ -302,10 +307,10 @@ class GameThread extends Thread {
         }
       }
       Canvas canvas = null;
-      try{
+      try {
         canvas = surfaceHolder.lockCanvas(null);
         if(canvas == null) continue;
-        synchronized(surfaceHolder) {
+        synchronized (surfaceHolder) {
           if(mode == STATE_RUNNING)
             updatePhysics();
           synchronized (runLock) {
@@ -314,9 +319,9 @@ class GameThread extends Thread {
           }
         }
       } finally {
-          if(canvas != null) {
-            surfaceHolder.unlockCanvasAndPost(canvas);
-          }
+        if(canvas != null) {
+          surfaceHolder.unlockCanvasAndPost(canvas);
+        }
       }
     }
   }
@@ -327,7 +332,7 @@ class GameThread extends Thread {
   public void pause() {
     synchronized (surfaceHolder) {
       if(mode == STATE_RUNNING) {
-        prevTime = getMills(System.nanoTime());
+        prevTime = getMillis(System.nanoTime());
         mode = STATE_PAUSE;
       }
     }
@@ -341,7 +346,7 @@ class GameThread extends Thread {
   public void unpause() {
     synchronized (surfaceHolder) {
       // 300 is a delay after resuming
-      long now = getMills(System.nanoTime()) + 300;
+      long now = getMillis(System.nanoTime()) + 300;
       prevTime = now - prevTime; // waiting time
       gameStartTime += prevTime;
       prevTime = now;
@@ -359,13 +364,17 @@ class GameThread extends Thread {
   }
 
   public boolean isInBackground() {
-    return inBackground;
+    synchronized (runLock) {
+      return inBackground;
+    }
   }
 
   public void runEasterEgg() {
-    periodicity = constFastPeriodicity;
-    STATE_GOD_MODE = true;
-    gameStartTime = gameTime = prevTime = getMills(System.nanoTime());
-    snake.prepareForEasyWin();
+    synchronized (surfaceHolder) {
+      periodicity = FAST_PERIODICITY;
+      godMode = true;
+      gameStartTime = gameTime = prevTime = getMillis(System.nanoTime());
+      snake.prepareForEasyWin();
+    }
   }
 }

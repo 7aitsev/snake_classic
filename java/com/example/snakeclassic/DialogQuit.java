@@ -9,7 +9,7 @@ import android.view.View;
 import android.widget.Button;
 
 /**
- * This dialog will invoked when an user wants to quit from the game
+ * This dialog is invoked when a user wants to quit the game
  * Created by Maxim on 01.05.2015.
  */
 public class DialogQuit extends DialogFragment {
@@ -38,7 +38,7 @@ public class DialogQuit extends DialogFragment {
         dismiss();
       }
     });
-  return builder.create();
+    return builder.create();
   }
 
   @Override

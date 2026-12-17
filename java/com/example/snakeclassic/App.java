@@ -1,6 +1,6 @@
 package com.example.snakeclassic;
 
-/*
+/**
  * Override the default font
  */
 public final class App extends android.app.Application {

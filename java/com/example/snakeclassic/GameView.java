@@ -32,8 +32,7 @@ public class GameView extends SurfaceView
   public void surfaceCreated(SurfaceHolder holder) {
     if(thread.isInBackground()) {
       thread.setInBackground(false);
-    }
-    else {
+    } else {
       thread.setGameFieldSizes(getMeasuredWidth(), getMeasuredHeight());
       thread.setRunning(true);
       thread.start();
@@ -60,6 +59,7 @@ public class GameView extends SurfaceView
    */
   @Override
   public void onWindowFocusChanged(boolean hasWindowFocus) {
+    super.onWindowFocusChanged(hasWindowFocus);
     if(!hasWindowFocus) thread.pause();
   }
 }

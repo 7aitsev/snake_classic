@@ -15,18 +15,18 @@ import android.widget.ViewFlipper;
 
 /**
  * This activity houses the main menu of the game.
- * Holds following navigation buttons:
+ * Holds the following navigation buttons:
  * # Play - start new game
- * # High Scores - it has not done yet
- * # Rules - a short information for a player about how to play in the game
- * # About - describes the game and contains another appropriate information
+ * # High Scores - not done yet
+ * # Rules - short information for a player about how to play the game
+ * # About - describes the game and contains other relevant information
  *
  * Created by Maxim Zaitsev on 08.04.2015.
  */
 public class ActHome extends Activity {
   private ViewFlipper mFlipper;
-  private final String KEY_DISPLAYED_LAYOUT = "layout",
-                       KEY_BREAK_POINT = "breakPoint";
+  private static final String KEY_DISPLAYED_LAYOUT = "layout",
+                              KEY_BREAK_POINT = "breakPoint";
   // only one instance of mp will exist
   private static MediaPlayer mp = null;
   private int currPos = 0;
@@ -35,8 +35,7 @@ public class ActHome extends Activity {
   @Override
   public void onBackPressed() {
     if(mFlipper.getDisplayedChild() != 0)
-      mFlipper.setDisplayedChild(mFlipper.indexOfChild(findViewById(
-          R.id.layout_home)));
+      showLayout(R.id.layout_home);
     else
       super.onBackPressed();
   }
@@ -59,7 +58,7 @@ public class ActHome extends Activity {
     if(savedInstanceState != null)
       mFlipper.setDisplayedChild(savedInstanceState.getInt(KEY_DISPLAYED_LAYOUT));
 
-    // make the link in credit text clickable and highlighted
+    // make the link in the credits text clickable and highlighted
     TextView credits = (TextView) findViewById(R.id.credits);
     credits.setMovementMethod(LinkMovementMethod.getInstance());
     credits.setLinkTextColor(getResources().getColor(R.color.light_green));
@@ -79,16 +78,14 @@ public class ActHome extends Activity {
     but_play.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View v) {
-        ActHome.this.startActivity(
-            new Intent(ActHome.this, ActSnakeGame.class));
+        startActivity(new Intent(ActHome.this, ActSnakeGame.class));
       }
     });
     final Button but_scores = (Button) findViewById(R.id.but_high_scores);
     but_scores.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View v) {
-        mFlipper.setDisplayedChild(mFlipper.indexOfChild(findViewById(
-            R.id.layout_dummy)));
+        showLayout(R.id.layout_dummy);
       }
     });
 
@@ -114,18 +111,21 @@ public class ActHome extends Activity {
     but_rules.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View v) {
-        mFlipper.setDisplayedChild(mFlipper.indexOfChild(findViewById(
-            R.id.layout_rules)));
+        showLayout(R.id.layout_rules);
       }
     });
-    final Button but_about  = (Button) findViewById(R.id.but_about);
+    final Button but_about = (Button) findViewById(R.id.but_about);
     but_about.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View v) {
-        mFlipper.setDisplayedChild(mFlipper.indexOfChild(findViewById(
-            R.id.layout_about)));
+        showLayout(R.id.layout_about);
       }
     });
+  }
+
+  /** Shows the child of the ViewFlipper with the given id */
+  private void showLayout(int id) {
+    mFlipper.setDisplayedChild(mFlipper.indexOfChild(findViewById(id)));
   }
 
   @Override
