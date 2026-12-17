@@ -199,6 +199,17 @@ public class ActSnakeGame extends Activity
   }
 
   /**
+   * Invoked when the Activity is destroyed: shut the game's thread down,
+   * otherwise it waits forever and holds this Activity in memory
+   */
+  @Override
+  protected void onDestroy() {
+    mGameThread.setRunning(false);
+    super.onDestroy();
+    Log.w("ActSnakeGame", "onDestroy");
+  }
+
+  /**
    * Notification that something is about to happen to give the Activity a
    * chance to save state.
    * @param outState a Bundle into which this Activity should save its state

@@ -133,6 +133,8 @@ class GameThread extends Thread {
   public void setRunning(boolean b) {
     synchronized (runLock) {
       running = b;
+      if(!b)
+        runLock.notifyAll(); // the thread may be waiting in background
     }
   }
 
@@ -298,13 +300,14 @@ class GameThread extends Thread {
   public void run() {
     while(running) {
       synchronized (runLock) {
-        while(inBackground) {
+        while(running && inBackground) {
           try {
             runLock.wait();
           } catch (final InterruptedException e) {
             // Ignore error here
           }
         }
+        if(!running) return;
       }
       Canvas canvas = null;
       try {
