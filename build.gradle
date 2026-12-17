@@ -1,0 +1,32 @@
+plugins {
+  id 'com.android.application' version '9.5.3'
+}
+
+android {
+  namespace = 'com.example.snakeclassic'
+  compileSdk = 36
+
+  defaultConfig {
+    applicationId = 'com.example.snakeclassic'
+    minSdk = 21
+    // 35+ forces edge-to-edge and 36+ stops calling onBackPressed() by default
+    targetSdk = 34
+    versionCode = 1
+    versionName = '0.9'
+  }
+
+  compileOptions {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+  }
+
+  // the project keeps its original flat layout instead of src/main
+  sourceSets {
+    main {
+      manifest.srcFile 'AndroidManifest.xml'
+      java.srcDirs = ['java']
+      res.srcDirs = ['res']
+      assets.srcDirs = ['assets']
+    }
+  }
+}

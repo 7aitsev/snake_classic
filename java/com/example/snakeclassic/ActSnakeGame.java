@@ -5,7 +5,6 @@ import android.graphics.PixelFormat;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
-import android.support.annotation.NonNull;
 import android.util.Log;
 import android.view.View;
 import android.widget.Button;
@@ -204,7 +203,7 @@ public class ActSnakeGame extends Activity
   * @param outState a Bundle into which this Activity should save its state
   */
   @Override
-  protected void onSaveInstanceState(@NonNull Bundle outState) {
+  protected void onSaveInstanceState(Bundle outState) {
     super.onSaveInstanceState(outState);
     mGameThread.saveState(outState);
     outState.putInt(KEY_PAUSE, but_pause.getVisibility());

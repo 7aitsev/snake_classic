@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Intent;
 import android.media.MediaPlayer;
 import android.os.Bundle;
-import android.support.annotation.NonNull;
 import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.view.animation.Animation;
@@ -130,7 +129,7 @@ public class ActHome extends Activity {
   }
 
   @Override
-  protected void onSaveInstanceState(@NonNull Bundle outState) {
+  protected void onSaveInstanceState(Bundle outState) {
     super.onSaveInstanceState(outState);
     outState.putInt(KEY_DISPLAYED_LAYOUT, mFlipper.getDisplayedChild());
     outState.putInt(KEY_BREAK_POINT, currPos);
