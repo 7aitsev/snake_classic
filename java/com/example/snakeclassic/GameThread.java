@@ -105,7 +105,8 @@ class GameThread extends Thread {
 
   public void doStart() {
     synchronized (surfaceHolder) {
-      gameStartTime = gameTime = prevTime = getMillis(System.nanoTime());
+      gameTime = 0L;
+      gameStartTime = prevTime = getMillis(System.nanoTime());
       setState(STATE_RUNNING);
       fruit.newFruit();
     }
@@ -378,7 +379,8 @@ class GameThread extends Thread {
     synchronized (surfaceHolder) {
       periodicity = FAST_PERIODICITY;
       godMode = true;
-      gameStartTime = gameTime = prevTime = getMillis(System.nanoTime());
+      gameTime = 0L;
+      gameStartTime = prevTime = getMillis(System.nanoTime());
       snake.prepareForEasyWin();
     }
   }
