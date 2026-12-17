@@ -27,8 +27,9 @@ public class InterField implements Parcelable {
                              LEFT = 2,
                              UP = 3,
                              RIGHT = 4;
-    int dir = DOWN, // snake's direction
-        size;       // snake's size
+    int dir = DOWN,      // snake's direction, applied on the next tick
+        movedDir = DOWN, // direction of the last move that was made
+        size;            // snake's size
     Point[] s;
 
     /**
@@ -64,13 +65,14 @@ public class InterField implements Parcelable {
       return 0;
     }
 
-    public void tick() {
+    public synchronized void tick() {
       for(int i = size - 1; i > 0; --i) {
         s[i].x = s[i - 1].x;
         s[i].y = s[i - 1].y;
       }
 
-      switch(dir) {
+      movedDir = dir;
+      switch(movedDir) {
         case DOWN: ++s[0].y; break;
         case LEFT: --s[0].x; break;
         case UP: --s[0].y; break;
@@ -85,8 +87,12 @@ public class InterField implements Parcelable {
       }
     }
 
-    public void changeDir(int key) {
-      if(dir % 2 != key % 2)
+    /**
+     * Compares with the last move rather than with dir, because dir can change
+     * several times between ticks and would let the snake turn back into itself
+     */
+    public synchronized void changeDir(int key) {
+      if(key == movedDir || key % 2 != movedDir % 2)
         dir = key;
 //      dir += key;
 //      if((dir == 4) || (dir == -1)) {
@@ -202,6 +208,7 @@ public class InterField implements Parcelable {
     dest.writeInt(m);
     // save Snake's state
     dest.writeInt(snake.dir);
+    dest.writeInt(snake.movedDir);
     dest.writeInt(snake.size);
     dest.writeInt(snakeSize);
     dest.writeParcelableArray(snake.s, Point.PARCELABLE_WRITE_RETURN_VALUE);
@@ -233,6 +240,7 @@ public class InterField implements Parcelable {
     snake = new Snake();
     fruit = new Fruit();
     snake.dir = source.readInt();
+    snake.movedDir = source.readInt();
     snake.size = source.readInt();
     snakeSize = source.readInt();
     Parcelable[] p = source.readParcelableArray(Point.class.getClassLoader());
