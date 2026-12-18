@@ -21,4 +21,8 @@
 
   <dimen name="but_pause_size">38dp</dimen>
   <dimen name="but_pause_margin_top">4dp</dimen>
+
+  <!-- negative on purpose: the home screen background sticks out this far
+       on every side, which is also the most that tilting can shift it -->
+  <dimen name="bg_parallax_margin">-24dp</dimen>
 </resources>

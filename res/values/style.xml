@@ -10,6 +10,12 @@
     <item name="android:layout_height">match_parent</item>
     <item name="android:src">@drawable/bg_dots</item>
     <item name="android:scaleType">fitXY</item>
+    <!-- stick out past the screen so tilting doesn't reveal the edges;
+         android:layout_margin can't be used here, it ignores negative values -->
+    <item name="android:layout_marginStart">@dimen/bg_parallax_margin</item>
+    <item name="android:layout_marginEnd">@dimen/bg_parallax_margin</item>
+    <item name="android:layout_marginTop">@dimen/bg_parallax_margin</item>
+    <item name="android:layout_marginBottom">@dimen/bg_parallax_margin</item>
   </style>
 
   <style name="text_shadows">

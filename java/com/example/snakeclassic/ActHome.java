@@ -31,6 +31,7 @@ public class ActHome extends Activity {
   private MediaPlayer mp;
   private int currPos = 0;
   private boolean weakPause = false;
+  private TiltParallax parallax;
 
   @Override
   public void onBackPressed() {
@@ -74,6 +75,13 @@ public class ActHome extends Activity {
         R.anim.bg_animation_snd);
     fstImgV.startAnimation(falling_down_fst);
     sndImgV.startAnimation(falling_down_snd);
+
+    // shift the background slightly when the device is tilted; the dots
+    // move further than the backdrop behind them, which gives some depth
+    parallax = new TiltParallax(this,
+        -getResources().getDimension(R.dimen.bg_parallax_margin),
+        new View[] {findViewById(R.id.bg), fstImgV, sndImgV},
+        new float[] {0.5f, 1f, 1f});
 
     // set listeners
     final Button but_play = (Button) findViewById(R.id.but_play);
@@ -147,11 +155,13 @@ public class ActHome extends Activity {
         mp.seekTo(0);
       mp.start();
     }
+    parallax.start();
   }
 
   @Override
   protected void onPause() {
     super.onPause();
+    parallax.stop();
     if(mp != null) {
       mp.pause();
       currPos = mp.getCurrentPosition();
