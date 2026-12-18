@@ -63,7 +63,8 @@ class GameThread extends Thread {
 
   /** Indicate whether the surface has been created and is ready to draw */
   private boolean running,
-                  inBackground;
+                  inBackground,
+                  activityPaused;
   private final Object runLock = new Object();
 
   /** The state of the game. One of READY, RUNNING, PAUSE, LOSE, or WIN */
@@ -301,7 +302,7 @@ class GameThread extends Thread {
   public void run() {
     while(running) {
       synchronized (runLock) {
-        while(running && inBackground) {
+        while(running && (inBackground || activityPaused)) {
           try {
             runLock.wait();
           } catch (final InterruptedException e) {
@@ -364,6 +365,20 @@ class GameThread extends Thread {
   public void setInBackground(boolean b) {
     synchronized (runLock) {
       inBackground = b;
+      if(!b)
+        runLock.notifyAll();
+    }
+  }
+
+  /**
+   * Stops drawing while the activity is paused. The surface is destroyed only
+   * after the window is hidden, and drawing to it until then blocks the main
+   * thread, which is shared with the menu, so the menu freezes.
+   * @param b true when the activity is paused, false when it's resumed
+   */
+  public void setActivityPaused(boolean b) {
+    synchronized (runLock) {
+      activityPaused = b;
       if(!b)
         runLock.notifyAll();
     }

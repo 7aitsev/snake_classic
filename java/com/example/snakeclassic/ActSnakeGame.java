@@ -198,8 +198,15 @@ public class ActSnakeGame extends Activity
   @Override
   protected void onPause() {
     mGameThread.pause();
+    mGameThread.setActivityPaused(true);
     super.onPause();
     Log.w("ActSnakeGame", "onPause");
+  }
+
+  @Override
+  protected void onResume() {
+    super.onResume();
+    mGameThread.setActivityPaused(false);
   }
 
   /**
