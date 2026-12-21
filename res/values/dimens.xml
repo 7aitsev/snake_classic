@@ -27,4 +27,7 @@
   <!-- negative on purpose: the home screen background sticks out this far
        on every side, which is also the most that tilting can shift it -->
   <dimen name="bg_parallax_margin">-24dp</dimen>
+  <!-- the dots stick out further at the top by one tile of bg_dots_pic
+       (32dp), because they slide down by one tile while falling -->
+  <dimen name="bg_dots_margin_top">-56dp</dimen>
 </resources>

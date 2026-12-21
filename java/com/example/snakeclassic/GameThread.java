@@ -64,6 +64,8 @@ class GameThread extends Thread {
    * dialogs
    */
   private Handler handler;
+  /** sound effects, null if the game is silent */
+  private Sounds sounds;
 
   /** Indicate whether the surface has been created and is ready to draw */
   private boolean running,
@@ -98,6 +100,10 @@ class GameThread extends Thread {
 
   void setHandler(Handler h) {
     handler = h;
+  }
+
+  void setSounds(Sounds s) {
+    sounds = s;
   }
 
   private long getMillis(long t) {
@@ -236,10 +242,18 @@ class GameThread extends Thread {
 
     long elapsedTime = now - prevTime;
     if(elapsedTime > periodicity) {
+      int size = snake.size;
       if(godMode)
         snake.easyWin();
       else
         snake.tick();
+      // the Easter Egg moves every frame, which would be just noise
+      if(sounds != null && !godMode) {
+        if(snake.size > size)
+          sounds.eat();
+        else
+          sounds.step();
+      }
       updateScoreAndTime();
       prevTime = now;
     }
@@ -419,4 +433,4 @@ class GameThread extends Thread {
       snake.prepareForEasyWin();
     }
   }
-}
+}

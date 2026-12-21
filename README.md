@@ -1,6 +1,6 @@
 <h1>Snake Classic</h1>
 <p>It is an addictive and simple version of the snake game for Android.</p>
-<p>To run the application, you will need to have Android OS version 4.0 or above.</p>
+<p>To run the application, you will need to have Android OS version 5.0 or above.</p>
 <hr />
 <h2>Rules</h2>
 <p>Player is controlling a snake, which is crawling in a compound wall.<br />There will be new fruits placed at different parts of the playing area and the strategy is to eat all of these while ensuring a smooth movement by the snake.<br />The snake's movement should not be restricted by a wall or its own body.<br />While starting to play the game, managing the movement of your snake is very easy but when your snake eats fruits, the snake's body becomes bigger and navigation of the snake is very difficult.</p>
@@ -12,6 +12,8 @@
   <li>Partial support for landscape orientation (far only in the game's main menu)</li>
   <li>Classic video game font (designed by <a href="http://zone38.net/">codeman38</a>)</li>
   <li>There is a chiptune-like music and an animated background in the menu </li>
+  <li>Sound effects in the game, the sound can be turned off in the menu</li>
+  <li>High scores</li>
   <li>Unified user interface design</li>
   <li>And more :)</li>
 </ul>

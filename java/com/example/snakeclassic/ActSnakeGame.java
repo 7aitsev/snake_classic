@@ -2,6 +2,7 @@ package com.example.snakeclassic;
 
 import android.app.Activity;
 import android.graphics.PixelFormat;
+import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
@@ -31,6 +32,7 @@ public class ActSnakeGame extends Activity
                            TOUCH_BUTTON_PAUSE = 3;
 
   private Button but_pause;
+  private Sounds sounds;
   private static final String KEY_PAUSE = "bPause";
 
   /*
@@ -92,6 +94,10 @@ public class ActSnakeGame extends Activity
     mGameThread = mGameView.getThread();
     // add a handler
     mGameThread.setHandler(handler);
+    sounds = new Sounds(this);
+    mGameThread.setSounds(sounds);
+    // the volume keys change the volume of the game rather than the ringer
+    setVolumeControlStream(AudioManager.STREAM_MUSIC);
 
     if(savedInstanceState == null) {
       // we were just launched: set up a new game
@@ -202,6 +208,7 @@ public class ActSnakeGame extends Activity
   @Override
   protected void onResume() {
     super.onResume();
+    sounds.setEnabled(Settings.isSoundOn(this));
     mGameThread.setActivityPaused(false);
   }
 
@@ -212,6 +219,7 @@ public class ActSnakeGame extends Activity
   @Override
   protected void onDestroy() {
     mGameThread.setRunning(false);
+    sounds.release();
     super.onDestroy();
     Log.w("ActSnakeGame", "onDestroy");
   }

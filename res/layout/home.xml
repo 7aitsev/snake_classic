@@ -9,14 +9,12 @@
     style="@style/bg_img_view"
     android:src="@drawable/bg"
     android:contentDescription="@string/desc_bg"/>
+  <!-- the dots fall endlessly, see ActHome -->
   <ImageView
-    android:id="@+id/bg_animation_fst"
+    android:id="@+id/bg_dots"
     style="@style/bg_img_view"
-    android:contentDescription="@string/desc_bg_fst"/>
-  <ImageView
-    android:id="@+id/bg_animation_snd"
-    style="@style/bg_img_view"
-    android:contentDescription="@string/desc_bg_snd"/>
+    android:layout_marginTop="@dimen/bg_dots_margin_top"
+    android:contentDescription="@string/desc_bg_dots"/>
   <!-- manage ViewFlipper -->
   <ViewFlipper
     android:id="@+id/layout_home_flipper"
@@ -48,6 +46,12 @@
           android:layout_marginTop="@dimen/but_v_gap"
           android:layout_marginBottom="@dimen/but_v_gap"
           android:text="@string/but_high_scores"/>
+        <!-- the text is set in the code, it shows whether the sound is on -->
+        <Button
+          style="@style/common_button"
+          android:id="@+id/but_sound"
+          android:layout_marginTop="@dimen/but_v_gap"
+          android:layout_marginBottom="@dimen/but_v_gap"/>
         <Button
           style="@style/common_button"
           android:id="@+id/but_rules"
@@ -92,7 +96,9 @@
       android:id="@+id/layout_about"
       android:layout_width="match_parent"
       android:layout_height="match_parent">
+      <!-- the text is set in the code, it holds the version -->
       <TextView
+        android:id="@+id/txt_about"
         style="@style/text"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
@@ -100,8 +106,7 @@
         android:paddingLeft="@dimen/txt_gap"
         android:paddingRight="@dimen/txt_gap"
 
-        android:lineSpacingExtra="@dimen/line_spacing"
-        android:text="@string/txt_about"/>
+        android:lineSpacingExtra="@dimen/line_spacing"/>
       <LinearLayout
         style="@style/very_useful_linear_layout_style">
         <TextView
@@ -125,4 +130,4 @@
       </LinearLayout>
     </RelativeLayout>
   </ViewFlipper>
-</RelativeLayout>
+</RelativeLayout>

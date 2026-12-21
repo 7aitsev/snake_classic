@@ -2,6 +2,7 @@ package com.example.snakeclassic;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.media.AudioManager;
 import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.text.format.DateFormat;
@@ -9,7 +10,8 @@ import android.text.method.LinkMovementMethod;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.Animation;
-import android.view.animation.AnimationUtils;
+import android.view.animation.LinearInterpolator;
+import android.view.animation.TranslateAnimation;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -23,6 +25,7 @@ import java.util.List;
  * Holds the following navigation buttons:
  * # Play - start new game
  * # High Scores - the best results of the players
+ * # Sound - turns the music and the sound effects on or off
  * # Rules - short information for a player about how to play the game
  * # About - describes the game and contains other relevant information
  *
@@ -33,6 +36,8 @@ public class ActHome extends Activity
   private ViewFlipper mFlipper;
   private static final String KEY_DISPLAYED_LAYOUT = "layout",
                               KEY_BREAK_POINT = "breakPoint";
+  /** how long the background dots take to fall by one tile, in milliseconds */
+  private static final long DOTS_TILE_FALL_TIME = 400;
   // can be null if the player could not be created
   private MediaPlayer mp;
   private int currPos = 0;
@@ -59,8 +64,11 @@ public class ActHome extends Activity
       if(savedInstanceState != null) {
         mp.seekTo(savedInstanceState.getInt(KEY_BREAK_POINT));
       }
-      mp.start();
+      if(Settings.isSoundOn(this))
+        mp.start();
     }
+    // the volume keys change the volume of the game rather than the ringer
+    setVolumeControlStream(AudioManager.STREAM_MUSIC);
 
     // get pointer to a ViewFlipper from the layout
     mFlipper = (ViewFlipper) findViewById(R.id.layout_home_flipper);
@@ -72,22 +80,26 @@ public class ActHome extends Activity
     credits.setMovementMethod(LinkMovementMethod.getInstance());
     credits.setLinkTextColor(getResources().getColor(R.color.light_green));
 
-    // make background animation
-    ImageView fstImgV = (ImageView) findViewById(R.id.bg_animation_fst);
-    ImageView sndImgV = (ImageView) findViewById(R.id.bg_animation_snd);
-    final Animation falling_down_fst = AnimationUtils.loadAnimation(this,
-        R.anim.bg_animation_fst);
-    final Animation falling_down_snd = AnimationUtils.loadAnimation(this,
-        R.anim.bg_animation_snd);
-    fstImgV.startAnimation(falling_down_fst);
-    sndImgV.startAnimation(falling_down_snd);
+    ((TextView) findViewById(R.id.txt_about))
+        .setText(getString(R.string.txt_about, BuildConfig.VERSION_NAME));
+
+    // make background animation: the dots slide down by exactly one tile and
+    // start over. The pattern repeats every tile, so the restart can't be
+    // seen and the dots seem to fall endlessly, with no seam on any screen
+    ImageView dots = (ImageView) findViewById(R.id.bg_dots);
+    int tile = dots.getDrawable().getIntrinsicHeight();
+    Animation falling = new TranslateAnimation(0, 0, 0, tile);
+    falling.setDuration(DOTS_TILE_FALL_TIME);
+    falling.setInterpolator(new LinearInterpolator());
+    falling.setRepeatCount(Animation.INFINITE);
+    dots.startAnimation(falling);
 
     // shift the background slightly when the device is tilted; the dots
     // move further than the backdrop behind them, which gives some depth
     parallax = new TiltParallax(this,
         -getResources().getDimension(R.dimen.bg_parallax_margin),
-        new View[] {findViewById(R.id.bg), fstImgV, sndImgV},
-        new float[] {0.5f, 1f, 1f});
+        new View[] {findViewById(R.id.bg), dots},
+        new float[] {0.5f, 1f});
 
     // set listeners
     final Button but_play = (Button) findViewById(R.id.but_play);
@@ -128,6 +140,36 @@ public class ActHome extends Activity
         showLayout(R.id.layout_about);
       }
     });
+    final Button but_sound = (Button) findViewById(R.id.but_sound);
+    showSoundState(but_sound);
+    but_sound.setOnClickListener(new View.OnClickListener() {
+      @Override
+      public void onClick(View v) {
+        boolean on = !Settings.isSoundOn(ActHome.this);
+        Settings.setSoundOn(ActHome.this, on);
+        showSoundState(but_sound);
+        if(mp != null) {
+          if(on)
+            mp.start();
+          else
+            pauseMusic();
+        }
+      }
+    });
+  }
+
+  /**
+   * Pausing a player that has never been started (the sound was off) is an
+   * illegal call: the player goes into the error state and never plays again
+   */
+  private void pauseMusic() {
+    if(mp.isPlaying())
+      mp.pause();
+  }
+
+  private void showSoundState(Button but_sound) {
+    but_sound.setText(Settings.isSoundOn(this)
+        ? R.string.but_sound_on : R.string.but_sound_off);
   }
 
   /** Shows the child of the ViewFlipper with the given id */
@@ -180,7 +222,7 @@ public class ActHome extends Activity
   @Override
   protected void onResume() {
     super.onResume();
-    if(mp != null && !mp.isPlaying()) {
+    if(mp != null && !mp.isPlaying() && Settings.isSoundOn(this)) {
       if(weakPause)
         mp.seekTo(currPos);
       else
@@ -197,7 +239,7 @@ public class ActHome extends Activity
     super.onPause();
     parallax.stop();
     if(mp != null) {
-      mp.pause();
+      pauseMusic();
       currPos = mp.getCurrentPosition();
     }
     weakPause = true;
@@ -217,4 +259,4 @@ public class ActHome extends Activity
       mp = null;
     }
   }
-}
+}
