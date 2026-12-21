@@ -5,6 +5,8 @@
 
   <dimen name="txt_gap">16dp</dimen>
 
+  <dimen name="record_v_gap">8dp</dimen>
+
   <dimen name="game_h_gap">32dp</dimen>
   <dimen name="game_v_gap">64dp</dimen>
   <dimen name="info_layout_gap">28dp</dimen>

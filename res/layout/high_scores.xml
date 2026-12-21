@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  android:id="@+id/layout_high_scores"
+  style="@style/very_useful_linear_layout_style">
+  <TextView
+    style="@style/activity"
+    android:text="@string/but_high_scores"/>
+  <FrameLayout
+    android:layout_width="match_parent"
+    android:layout_height="0dp"
+    android:layout_weight="3">
+    <ScrollView
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:scrollbars="none"
+      android:overScrollMode="never">
+      <LinearLayout
+        android:id="@+id/high_scores_list"
+        android:orientation="vertical"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingLeft="@dimen/txt_gap"
+        android:paddingRight="@dimen/txt_gap"/>
+    </ScrollView>
+    <TextView
+      style="@style/text"
+      android:id="@+id/high_scores_empty"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:gravity="center"
+      android:padding="@dimen/txt_gap"
+      android:text="@string/txt_no_records"/>
+  </FrameLayout>
+  <Button
+    style="@style/common_button"
+    android:id="@+id/but_reset"
+    android:layout_marginTop="@dimen/txt_gap"
+    android:layout_marginBottom="@dimen/txt_gap"
+    android:text="@string/but_reset"/>
+</LinearLayout>

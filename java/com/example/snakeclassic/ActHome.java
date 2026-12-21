@@ -4,8 +4,10 @@ import android.app.Activity;
 import android.content.Intent;
 import android.media.MediaPlayer;
 import android.os.Bundle;
+import android.text.format.DateFormat;
 import android.text.method.LinkMovementMethod;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.Button;
@@ -13,17 +15,21 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.ViewFlipper;
 
+import java.util.Date;
+import java.util.List;
+
 /**
  * This activity houses the main menu of the game.
  * Holds the following navigation buttons:
  * # Play - start new game
- * # High Scores - not done yet
+ * # High Scores - the best results of the players
  * # Rules - short information for a player about how to play the game
  * # About - describes the game and contains other relevant information
  *
  * Created by Maxim Zaitsev on 08.04.2015.
  */
-public class ActHome extends Activity {
+public class ActHome extends Activity
+                     implements DialogConfirm.OnConfirmListener {
   private ViewFlipper mFlipper;
   private static final String KEY_DISPLAYED_LAYOUT = "layout",
                               KEY_BREAK_POINT = "breakPoint";
@@ -95,25 +101,16 @@ public class ActHome extends Activity {
     but_scores.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View v) {
-        showLayout(R.id.layout_dummy);
+        showLayout(R.id.layout_high_scores);
       }
     });
 
-    final Button send_email = (Button) findViewById(R.id.send_email);
-    send_email.setOnClickListener(new View.OnClickListener() {
+    final Button but_reset = (Button) findViewById(R.id.but_reset);
+    but_reset.setOnClickListener(new View.OnClickListener() {
       @Override
       public void onClick(View v) {
-        String[] address = {getString(R.string.oops_email)};
-        String subject = getString(R.string.oops_subject);
-        String message = getString(R.string.oops_message);
-
-        Intent email = new Intent(Intent.ACTION_SEND);
-        email.putExtra(Intent.EXTRA_EMAIL, address);
-        email.putExtra(Intent.EXTRA_SUBJECT, subject);
-        email.putExtra(Intent.EXTRA_TEXT, message);
-        email.setType("message/rfc822");
-        startActivity(Intent.createChooser(email,
-            getString(R.string.oops_choice)));
+        DialogConfirm.newInstance(R.string.txt_reset)
+            .show(getFragmentManager(), "confirm");
       }
     });
 
@@ -138,6 +135,41 @@ public class ActHome extends Activity {
     mFlipper.setDisplayedChild(mFlipper.indexOfChild(findViewById(id)));
   }
 
+  /** Fills the "High scores" screen with the saved records */
+  private void showHighScores() {
+    List<HighScores.Record> records = new HighScores(this).getRecords();
+    ViewGroup list = (ViewGroup) findViewById(R.id.high_scores_list);
+    list.removeAllViews();
+    java.text.DateFormat dateFormat = DateFormat.getDateFormat(this);
+    int place = 0;
+    for(HighScores.Record r : records) {
+      View item = getLayoutInflater()
+          .inflate(R.layout.high_scores_item, list, false);
+      setText(item, R.id.item_place, String.format("%2d.", ++place));
+      setText(item, R.id.item_name, r.name);
+      setText(item, R.id.item_score, String.format("%d", r.score));
+      setText(item, R.id.item_time, GameThread.formatTime(r.time));
+      setText(item, R.id.item_date, dateFormat.format(new Date(r.date)));
+      list.addView(item);
+    }
+    boolean empty = records.isEmpty();
+    findViewById(R.id.high_scores_empty)
+        .setVisibility(empty ? View.VISIBLE : View.GONE);
+    findViewById(R.id.but_reset)
+        .setVisibility(empty ? View.INVISIBLE : View.VISIBLE);
+  }
+
+  private static void setText(View parent, int id, String text) {
+    ((TextView) parent.findViewById(id)).setText(text);
+  }
+
+  /** The player has agreed to delete all the records */
+  @Override
+  public void onConfirm() {
+    new HighScores(this).clear();
+    showHighScores();
+  }
+
   @Override
   protected void onSaveInstanceState(Bundle outState) {
     super.onSaveInstanceState(outState);
@@ -156,6 +188,8 @@ public class ActHome extends Activity {
       mp.start();
     }
     parallax.start();
+    // there may be a new record after a game
+    showHighScores();
   }
 
   @Override

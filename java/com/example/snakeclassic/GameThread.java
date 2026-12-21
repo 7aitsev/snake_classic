@@ -49,6 +49,10 @@ class GameThread extends Thread {
   /** keys of the data which is sent along with a TOUCH_INFO message */
   public static final String KEY_SCORE = "score",
                              KEY_TIME = "time";
+  /** keys of the data which is sent along with a TOUCH_DIALOG message */
+  public static final String KEY_RESULT_SCORE = "resultScore",
+                             KEY_RESULT_TIME = "resultTime",
+                             KEY_RESULT_EASTER_EGG = "resultEasterEgg";
 
   private final SurfaceHolder surfaceHolder;
   private final Bitmap wall_pic,
@@ -200,13 +204,18 @@ class GameThread extends Thread {
     W = SCALE*N;
   }
 
+  /** @param time duration in milliseconds */
+  static String formatTime(long time) {
+    return String.format("%02d:%02d",
+        TimeUnit.MINUTES.convert(time, TimeUnit.MILLISECONDS),
+        TimeUnit.SECONDS.convert(time, TimeUnit.MILLISECONDS) % 60);
+  }
+
   private void showScoreAndTime() {
     Message msg = handler.obtainMessage(ActSnakeGame.TOUCH_INFO);
     Bundle b = new Bundle();
     String score = String.format("%d", snake.getScore());
-    String time = String.format("%02d:%02d",
-        TimeUnit.MINUTES.convert(gameTime, TimeUnit.MILLISECONDS),
-        TimeUnit.SECONDS.convert(gameTime, TimeUnit.MILLISECONDS) % 60);
+    String time = formatTime(gameTime);
     b.putString(KEY_SCORE, score);
     b.putString(KEY_TIME, time);
     msg.setData(b);
@@ -238,13 +247,24 @@ class GameThread extends Thread {
     byte state = snake.checkState();
     if(state != 0) {
       setState(state);
-      sendMsg(ActSnakeGame.TOUCH_DIALOG, state);
+      sendResult(state);
       if(state == STATE_WIN) {
         periodicity = PERIODICITY;
         godMode = false;
       }
       //setRunning(false); // never do this!
     }
+  }
+
+  private void sendResult(byte state) {
+    Message m = handler.obtainMessage(ActSnakeGame.TOUCH_DIALOG);
+    m.arg1 = (int) state;
+    Bundle b = new Bundle();
+    b.putInt(KEY_RESULT_SCORE, 50); // TEMP-TEST
+    b.putLong(KEY_RESULT_TIME, gameTime);
+    b.putBoolean(KEY_RESULT_EASTER_EGG, godMode);
+    m.setData(b);
+    handler.sendMessage(m);
   }
 
   private void sendMsg(byte to, byte extra) {

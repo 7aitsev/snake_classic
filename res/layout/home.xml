@@ -62,26 +62,7 @@
       </LinearLayout>
     </LinearLayout>
     <!-- layout for the "High scores" content -->
-    <LinearLayout
-      android:id="@+id/layout_dummy"
-      android:orientation="vertical"
-      android:layout_width="match_parent"
-      android:layout_height="match_parent"
-      android:gravity="center">
-      <TextView
-        style="@style/text"
-        android:gravity="center"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:padding="@dimen/txt_gap"
-        android:lineSpacingExtra="@dimen/line_spacing"
-        android:textColor="@color/light_green"
-        android:text="@string/oops_txt"/>
-      <Button
-        style="@style/common_button"
-        android:id="@+id/send_email"
-        android:text="@string/oops_but"/>
-    </LinearLayout>
+    <include layout="@layout/high_scores"/>
     <!-- layout for the "Rules" content -->
     <LinearLayout
       android:id="@+id/layout_rules"

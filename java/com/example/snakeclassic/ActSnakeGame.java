@@ -62,16 +62,12 @@ public class ActSnakeGame extends Activity
             break;
           }
           case TOUCH_DIALOG: {
-            Bundle b = new Bundle();
             String dialogText;
             if(msg.arg1 == GameThread.STATE_LOSE)
               dialogText = getString(R.string.txt_game_over);
             else
               dialogText = getString(R.string.txt_you_win);
-            b.putString(IntDialog.KEY_TITLE, dialogText);
-            DialogState dialogState = new DialogState();
-            dialogState.setArguments(b);
-            dialogState.show(getFragmentManager(), "empty string\0");
+            showResult(dialogText, msg.getData());
             but_pause.setVisibility(View.INVISIBLE);
             break;
           }
@@ -231,6 +227,31 @@ public class ActSnakeGame extends Activity
     mGameThread.saveState(outState);
     outState.putInt(KEY_PAUSE, but_pause.getVisibility());
     Log.w("ActSnakeGame", "onSaveInstanceState");
+  }
+
+  /**
+   * Asks for the player's name first if the result gets into the high scores.
+   * The Easter Egg plays by itself, so its results don't count.
+   */
+  private void showResult(String title, Bundle result) {
+    int score = result.getInt(GameThread.KEY_RESULT_SCORE);
+    long time = result.getLong(GameThread.KEY_RESULT_TIME);
+    int place = result.getBoolean(GameThread.KEY_RESULT_EASTER_EGG)
+        ? 0 : new HighScores(this).getPlace(score, time);
+    if(place != 0)
+      DialogRecord.newInstance(title, place, score, time)
+          .show(getFragmentManager(), "record");
+    else
+      showGameState(title);
+  }
+
+  @Override
+  public void showGameState(String title) {
+    Bundle b = new Bundle();
+    b.putString(IntDialog.KEY_TITLE, title);
+    DialogState dialogState = new DialogState();
+    dialogState.setArguments(b);
+    dialogState.show(getFragmentManager(), "empty string\0");
   }
 
   /**

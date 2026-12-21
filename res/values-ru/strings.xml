@@ -16,12 +16,9 @@
   <string name="txt_credits">В проекте используется распростроняемый по лиценции SIL OFL шрифт, разработанный <a href="http://www.zone38.net">codeman38</a></string>
   <string name="txt_rules">Вам предстоит управлять змейкой, которая ползает внутри поля, ограниченного стеной\n\nВ любом месте поля появляются фрукты, которые нужно съесть как можно больше, пока змейка не займет все пространство\n\nДвижение змейки не остановить, поэтому пытайтесь не сталкиваться с ее собственным телом или стеной\n\nВ начале игры управлять змейкой несложно, но с каждым съеденным фруктом она растет и становится длиннее, что усложняет игру</string>
 
-  <string name ="oops_txt">Это место находоится в разработке.\nОтправив письмо по кнопке ниже, вы мотивируете автора доделать игру быстрее.\nСпасибо за то, что уделяете время игре. Надеюсь, что она вам понравится.</string>
-  <string name="oops_but">Ускорить разработку!</string>
-  <string name="oops_email">7aitsev@gmail.com</string>
-  <string name="oops_subject">Доделайте игру до конца</string>
-  <string name="oops_message">Привет, Максим! Мне нравится ваша игра Змейка Classic. Знаю, вы немножко заняты, но пожалуйста, доделайте эту игру до конца. Вы это можете - не сомневаюсь! Спасибо за игру.\n\n[ваше имя/подпись]</string>
-  <string name="oops_choice">Выберите Email клиент :</string>
+  <string name="txt_no_records">Рекордов пока нет</string>
+  <string name="but_reset">Сбросить</string>
+  <string name="txt_reset">Удалить все\nрекорды?</string>
 
   <!-- used in the game activity -->
   <string name="txt_time">Время</string>
@@ -36,4 +33,12 @@
   <string name="txt_quit">Покинуть\nигру?</string>
   <string name="but_quit_yes">Да</string>
   <string name="but_quit_no">Нет</string>
+  <string name="txt_new_record">Новый\nрекорд!</string>
+  <string name="txt_record_result">Место: %1$d\nОчки: %2$d</string>
+  <string name="hint_name">Имя</string>
+  <string name="txt_no_name">Введите имя</string>
+  <string name="txt_not_best">Ваш рекорд прежний:\n%1$d за %2$s</string>
+  <string name="but_save">Сохранить</string>
+  <string name="but_continue">Продолжить</string>
+  <string name="txt_lose_score">Потерять\nрезультат?</string>
 </resources>

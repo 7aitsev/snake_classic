@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- scrolls if the keyboard doesn't leave enough space -->
+<ScrollView
+  xmlns:android="http://schemas.android.com/apk/res/android"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:background="@drawable/bg"
+  android:fillViewport="true">
+  <LinearLayout
+    style="@style/very_useful_linear_layout_style"
+    android:layout_height="wrap_content"
+    android:padding="@dimen/txt_gap">
+    <TextView
+      style="@style/title"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:text="@string/txt_new_record"/>
+    <TextView
+      style="@style/text"
+      android:id="@+id/record_result"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="@dimen/txt_gap"
+      android:layout_marginBottom="@dimen/txt_gap"/>
+    <EditText
+      android:id="@+id/record_name"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center"
+      android:hint="@string/hint_name"
+      android:imeOptions="actionDone|flagNoExtractUi"
+      android:importantForAutofill="no"
+      android:inputType="textPersonName|textCapCharacters|textNoSuggestions"
+      android:textColor="@color/light_green"
+      android:textSize="@dimen/txt_buttons"
+      android:typeface="monospace"/>
+    <TextView
+      style="@style/text"
+      android:id="@+id/record_note"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:textColor="@color/light_purple"
+      android:gravity="center"
+      android:text="@string/txt_no_name"
+      android:visibility="invisible"/>
+    <Button
+      style="@style/common_button"
+      android:id="@+id/but_record_save"
+      android:text="@string/but_save"/>
+  </LinearLayout>
+</ScrollView>
