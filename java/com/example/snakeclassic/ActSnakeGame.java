@@ -6,7 +6,6 @@ import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Message;
-import android.util.Log;
 import android.view.View;
 import android.widget.Button;
 import android.widget.TextView;
@@ -111,21 +110,6 @@ public class ActSnakeGame extends Activity
       findViewById(R.id.layout_start_screen).setVisibility(View.VISIBLE);
     }
 
-//    final Button but_left = (Button) findViewById(R.id.left);
-//    but_left.setOnClickListener(new View.OnClickListener() {
-//      @Override
-//      public void onClick(View v) {
-//        mGameView.changeDir(-1);
-//      }
-//    });
-//    final Button but_right = (Button) findViewById(R.id.right);
-//    but_right.setOnClickListener(new View.OnClickListener() {
-//      @Override
-//      public void onClick(View v) {
-//        mGameView.changeDir(1);
-//      }
-//    });
-
     but_pause = (Button) findViewById(R.id.but_pause);
     but_pause.setOnClickListener(new View.OnClickListener() {
       @Override
@@ -170,7 +154,6 @@ public class ActSnakeGame extends Activity
         mGameThread.doStart();
       }
     });
-    Log.w("ActSnakeGame", "onCreate");
 
     // set the swipe listener
     snake = mGameThread.getSnake();
@@ -202,7 +185,6 @@ public class ActSnakeGame extends Activity
     mGameThread.pause();
     mGameThread.setActivityPaused(true);
     super.onPause();
-    Log.w("ActSnakeGame", "onPause");
   }
 
   @Override
@@ -221,7 +203,6 @@ public class ActSnakeGame extends Activity
     mGameThread.setRunning(false);
     sounds.release();
     super.onDestroy();
-    Log.w("ActSnakeGame", "onDestroy");
   }
 
   /**
@@ -234,7 +215,6 @@ public class ActSnakeGame extends Activity
     super.onSaveInstanceState(outState);
     mGameThread.saveState(outState);
     outState.putInt(KEY_PAUSE, but_pause.getVisibility());
-    Log.w("ActSnakeGame", "onSaveInstanceState");
   }
 
   /**

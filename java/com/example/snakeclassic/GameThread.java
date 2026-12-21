@@ -287,16 +287,6 @@ class GameThread extends Thread {
     handler.sendMessage(m);
   }
 
-//  void drawField(Canvas canvas) {
-//    p.setColor(resources.getColor(R.color.light_purple));
-//    for(float i = 0; i <= W; i += SCALE) {
-//      canvas.drawLine(i, 0, i, H, p);
-//    }
-//    for(float i = 0; i<=H; i+=SCALE) {
-//      canvas.drawLine(0, i, W, i, p);
-//    }
-//  }
-
   private void drawFence(Canvas canvas) {
     for(float i = 0; i < W-SCALE/2; i += SCALE) {
       canvas.drawBitmap(wall_pic, null, new RectF(i, 0, i+SCALE, SCALE), null);
@@ -326,7 +316,6 @@ class GameThread extends Thread {
 
   private void display(Canvas canvas) {
     canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR);
-    //drawField(canvas);
     drawFence(canvas);
     drawSnake(canvas);
     drawFruit(canvas);

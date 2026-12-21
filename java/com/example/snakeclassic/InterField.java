@@ -94,10 +94,6 @@ public class InterField implements Parcelable {
     public synchronized void changeDir(int key) {
       if(key == movedDir || key % 2 != movedDir % 2)
         dir = key;
-//      dir += key;
-//      if((dir == 4) || (dir == -1)) {
-//        dir = 4 - Math.abs(dir);
-//      }
     }
 
     public int getScore() {
