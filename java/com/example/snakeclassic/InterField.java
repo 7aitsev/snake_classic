@@ -154,22 +154,34 @@ public class InterField implements Parcelable {
       x = y = -1;
     }
 
-    private void newCoordinates() {
-      x = (int) (Math.random() * (n - 2)) + 1;
-      y = (int) (Math.random() * (m - 2)) + 1;
-    }
-
     void newFruit() {
-      newCoordinates();
-      boolean hitSnake = true;
-      while(hitSnake) {
-        hitSnake = false;
-        for(Point p : snake.s)
-          if(p.x == x && p.y == y) {
-            newCoordinates();
-            hitSnake = true;
-            break;
-          }
+      final int w = n - 2, h = m - 2;
+      boolean[] taken = new boolean[w * h];
+      int free = w * h;
+
+      for(int i = 0; i < snake.size; ++i) {
+        Point p = snake.s[i];
+        if(p.x < 1 || p.x > w || p.y < 1 || p.y > h)
+          continue;
+        int cell = (p.y - 1) * w + (p.x - 1);
+        if(!taken[cell]) {
+          taken[cell] = true;
+          --free;
+        }
+      }
+
+      if(free == 0) {
+        x = y = -1;
+        return;
+      }
+
+      int k = (int) (Math.random() * free);
+      for(int cell = 0; cell < taken.length; ++cell) {
+        if(!taken[cell] && k-- == 0) {
+          x = cell % w + 1;
+          y = cell / w + 1;
+          return;
+        }
       }
     }
   }
