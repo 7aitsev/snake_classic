@@ -274,7 +274,7 @@ class GameThread extends Thread {
     Message m = handler.obtainMessage(ActSnakeGame.TOUCH_DIALOG);
     m.arg1 = (int) state;
     Bundle b = new Bundle();
-    b.putInt(KEY_RESULT_SCORE, 50); // TEMP-TEST
+    b.putInt(KEY_RESULT_SCORE, snake.getScore());
     b.putLong(KEY_RESULT_TIME, gameTime);
     b.putBoolean(KEY_RESULT_EASTER_EGG, godMode);
     m.setData(b);
