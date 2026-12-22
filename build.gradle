@@ -12,7 +12,7 @@ android {
     // 35+ forces edge-to-edge and 36+ stops calling onBackPressed() by default
     targetSdk = 34
     versionCode = 1
-    versionName = '0.9'
+    versionName = '1.0'
   }
 
   buildFeatures {
