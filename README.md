@@ -1,48 +1,83 @@
-<h1>Snake Classic</h1>
-<p>It is an addictive and simple version of the snake game for Android.</p>
-<p>To run the application, you will need to have Android OS version 5.0 or above.</p>
-<hr />
-<h2>Rules</h2>
-<p>Player is controlling a snake, which is crawling in a compound wall.<br />There will be new fruits placed at different parts of the playing area and the strategy is to eat all of these while ensuring a smooth movement by the snake.<br />The snake's movement should not be restricted by a wall or its own body.<br />While starting to play the game, managing the movement of your snake is very easy but when your snake eats fruits, the snake's body becomes bigger and navigation of the snake is very difficult.</p>
-<h2>Some features</h2>
-<p>What is support the game?</p>
-<ul>
-  <li>English and Russian languages</li>
-  <li>Controlling the snake by directional swipe, that is you only need to swipe in the direction you want to turn your snake</li>
-  <li>Partial support for landscape orientation (far only in the game's main menu)</li>
-  <li>Classic video game font (designed by <a href="http://zone38.net/">codeman38</a>)</li>
-  <li>There is a chiptune-like music and an animated background in the menu </li>
-  <li>Sound effects in the game, the sound can be turned off in the menu</li>
-  <li>High scores</li>
-  <li>Unified user interface design</li>
-  <li>And more :)</li>
-</ul>
-<h2>Screenshots</h2>
-<h4>Game's menu</h4>
+<img src="res/mipmap-xxxhdpi/ic_launcher.png" alt="Snake Classic icon" width="96" height="96">
+
+# Snake Classic
+
+A simple and addictive version of the classic snake game for Android, with a
+neon retro look. It runs on Android 5.0 and above.
+
+## Rules
+
+You control a snake crawling around a walled field. Swipe in the direction you
+want it to turn.
+
+- Each fruit you eat is worth 10 points and makes the snake one cell longer.
+- The game is over if the snake runs into a wall or its own body.
+- Fill the whole field with the snake, and you win.
+
+It's easy at first, but the longer the snake gets, the harder it is to steer.
+
+## Features
+
+- Swipe controls and a pause button
+- High scores: the ten best results, one per player, kept on the device
+- Chiptune-like music and sound effects, which can be turned off in the menu
+- Animated menu background that shifts as you tilt the device
+- English and Russian languages
+- Landscape orientation in the menu (the game itself is portrait only)
+- A hidden Easter egg :)
+
+## Screenshots
+
+### Menu
+
 <table>
   <tr>
-    <td><img src="screenshots/menu_0_en.png" alt="game's menu, portrait, English" width="240" height="400"></td>
-    <td><img src="screenshots/menu_1_en.png" alt="game's menu, landscape, English" width="400" height="240"></td>
-  </td>
+    <td><img src="screenshots/menu_0_en.png" alt="menu, portrait, English" width="240" height="400"></td>
+    <td><img src="screenshots/menu_1_en.png" alt="menu, landscape, English" width="400" height="240"></td>
+  </tr>
 </table>
-<h4>Gameplay</h4>
+
+### Gameplay
+
 <table>
   <tr>
-    <td><img src="screenshots/game_0_en.png" alt="gameplay, start dialog, English" width="326" height="543"></td>
-    <td><img src="screenshots/game_2_en.png" alt="gameplay, game stage, English" width="326" height="543"></td>
-  </td>
+    <td><img src="screenshots/game_0_en.png" alt="start screen, English" width="240" height="400"></td>
+    <td><img src="screenshots/game_1_en.png" alt="beginning of a game, English" width="240" height="400"></td>
+    <td><img src="screenshots/game_2_en.png" alt="long snake late in a game, English" width="240" height="400"></td>
+  </tr>
 </table>
-<h4>Game's dialogs</h4>
+
+### Dialogs
+
 <table>
   <tr>
-    <td><img src="screenshots/dialog_0_en.png" alt="you win, dialog, English" width="326" height="543"></td>
-    <td><img src="screenshots/dialog_1_en.png" alt="game over, dialog, English" width="326" height="543"></td>
-  </td>
+    <td><img src="screenshots/dialog_0_en.png" alt="&quot;You win&quot; dialog, English" width="240" height="400"></td>
+    <td><img src="screenshots/dialog_1_en.png" alt="&quot;Game over&quot; dialog, English" width="240" height="400"></td>
+  </tr>
 </table>
-<h4>Russian localization</h4>
+
+### Russian localization
+
 <table>
   <tr>
-    <td><img src="screenshots/menu_0_ru.png" alt="game's menu, portrait, Russian" width="326" height="543"></td>
-    <td><img src="screenshots/dialog_0_ru.png" alt="do you want to quit, dialog, Russian" width="326" height="543"></td>
-  </td>
+    <td><img src="screenshots/menu_0_ru.png" alt="menu, portrait, Russian" width="240" height="400"></td>
+    <td><img src="screenshots/dialog_0_ru.png" alt="quit confirmation dialog, Russian" width="240" height="400"></td>
+  </tr>
 </table>
+
+## Building
+
+You need JDK 17 or newer and the Android SDK with API level 36. Point
+`ANDROID_HOME` (or `sdk.dir` in `local.properties`) to the SDK, then run:
+
+```bash
+./gradlew assembleDebug
+```
+
+The APK appears in `build/outputs/apk/debug/`. To install it on a connected
+device, run `./gradlew installDebug`.
+
+## Credits
+
+The [Press Start 2P](assets/pressstart2p.ttf) font is designed by
+[codeman38](http://www.zone38.net/) and licensed under the SIL Open Font License.
